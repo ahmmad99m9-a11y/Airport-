@@ -141,6 +141,9 @@ public sealed class Hold
 
     internal Carriage CarriageRef { get; init; } = null!;
     internal bool IsPromotedHold { get; init; }   // هل أُنشئ من ترقية قائمة الانتظار؟
+
+    /// <summary>سعر المقعد (واجهة عامة آمنة لطبقة العرض دون كشف كائن المقطورة الداخلي).</summary>
+    public decimal PricePerSeat => CarriageRef.Price;
 }
 
 /// <summary>حجز مؤكد نهائي (Booking) ناتج عن تأكيد Hold.</summary>

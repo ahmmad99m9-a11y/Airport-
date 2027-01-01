@@ -276,7 +276,7 @@ public sealed class WebServer
                 {
                     holdId = hold.Id, trainId = hold.TrainId, klass = hold.Klass.ToApi(),
                     seatIds = hold.SeatIds, passengerName = hold.PassengerName,
-                    expiresAt = hold.ExpiresAt, totalPrice = hold.CarriageRef.Price * hold.SeatIds.Count
+                    expiresAt = hold.ExpiresAt, totalPrice = hold.PricePerSeat * hold.SeatIds.Count
                 }));
             }
 

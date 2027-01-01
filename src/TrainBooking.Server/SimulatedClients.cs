@@ -20,7 +20,7 @@ public static class SimulatedClients
         };
         var classOptions = new[] { TrainClass.First, TrainClass.Second, TrainClass.Third };
         var deadline = DateTimeOffset.Now + duration;
-        int botId = 0;
+        int[] botIdBox = { 0 };   // حامل عدّاد: async لا يقبل معاملات ref
 
         // عدة عملاء متزامنين — كل واحد Task مستقلة (Parallelism حقيقي)
         var workers = new List<Task>();
@@ -32,7 +32,7 @@ public static class SimulatedClients
                 var rnd = new Random(1000 + worker * 131);
                 while (DateTimeOffset.Now < deadline && !ct.IsCancellationRequested)
                 {
-                    try { await OnePassengerAsync(svc, trains, names, classOptions, rnd, ref botId, ct); }
+                    try { await OnePassengerAsync(svc, trains, names, classOptions, rnd, botIdBox, ct); }
                     catch (OperationCanceledException) { break; }
                     catch (Exception ex) { Console.WriteLine($"[Bot] {ex.Message}"); }
                     try { await Task.Delay(rnd.Next(300, 1200), ct); }
@@ -45,9 +45,9 @@ public static class SimulatedClients
 
     private static async Task OnePassengerAsync(BookingService svc,
         List<TrainSummaryDto> trains, string[] names, TrainClass[] classes,
-        Random rnd, ref int botId, CancellationToken ct)
+        Random rnd, int[] botIdBox, CancellationToken ct)
     {
-        int id = Interlocked.Increment(ref botId);
+        int id = Interlocked.Increment(ref botIdBox[0]);
         string name = $"{names[rnd.Next(names.Length)]}-{id}";
         var trainSummary = trains[rnd.Next(trains.Count)];
         var klass = classes[rnd.Next(classes.Length)];

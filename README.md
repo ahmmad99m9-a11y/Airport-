@@ -1,5 +1,9 @@
 # 🚆 قطارنا — نظام حجز تذاكر قطار متزامن (Train Booking System)
 
+[![Build, Test & Smoke (.NET 8)](https://github.com/ahmmad99m9-a11y/Airport-/actions/workflows/build.yml/badge.svg?branch=arena%2Ff8118cdd-airport)](https://github.com/ahmmad99m9-a11y/Airport-/actions/workflows/build.yml)
+
+> البناء والاختبارات الوحدوية واختبار التشغيل (Smoke) تعمل آلياً على **GitHub Actions** مع كل push — الشارة أعلاه تعكس حالة آخر تشغيل على هذا الفرع.
+
 مشروع **البرمجة المتزامنة — الوحدة الخامسة (المشروع التطبيقي)**:
 خادم C# (.NET 8) متعدد الخيوط + واجهة ويب عصرية عربية (مسافر / لوحة خادم)،
 بثلاث درجات سفر (**الأولى / الثانية / الثالثة**) لكل قطار.

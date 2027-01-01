@@ -243,7 +243,12 @@
 | T8 | 10,000 زيادة متزامنة على Statistics | صفر تحديثات مفقودة (Interlocked) |
 | T9 | إجهاد داخلي 100×20 + تحقق ثوابت | `InvariantsOk = true` |
 
-التشغيل: `dotnet test TrainBookingSystem.sln`
+التشغيل: `dotnet test TrainBookingSystem.sln
+```
+
+يُتحقق من البناء والاختبارات واختبار التشغيل آلياً عبر **GitHub Actions** (`.github/workflows/build.yml`) مع كل دفعٍ للمستودع:
+
+```bash`
 
 ### 6.2 اختبارات التكامل والسباقات (منفذة فعلياً على نظام العرض)
 

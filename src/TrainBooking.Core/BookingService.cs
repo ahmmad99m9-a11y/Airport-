@@ -178,6 +178,8 @@ public sealed class BookingService
 
         lock (car.Sync)
         {
+            if (hold.Status == HoldStatus.Expired)
+                throw new HoldExpiredException();
             if (hold.Status != HoldStatus.Active)
                 throw new InvalidOperationException($"الحجز المؤقت في حالة {hold.Status}");
             if (DateTimeOffset.Now > hold.ExpiresAt)

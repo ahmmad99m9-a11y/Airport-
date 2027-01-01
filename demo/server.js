@@ -231,6 +231,7 @@ async function confirmHold(holdId) {
   if (!hold) throw notFound(`الحجز المؤقت ${holdId}`);
   const car = hold.carriage;
   return car.mutex.run(() => {
+    if (hold.status === 'expired') throw new ApiError(410, 'expired', 'انتهت مهلة الحجز المؤقت');
     if (hold.status !== 'active') throw new ApiError(409, 'invalid_state', `الحجز المؤقت في حالة ${hold.status}`);
     if (Date.now() > hold.expiresAt) {
       releaseHoldLocked(hold, true);

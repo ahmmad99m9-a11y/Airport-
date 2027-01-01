@@ -168,10 +168,13 @@ public class BookingServiceTests
     [Fact]
     public async Task StressInProcess_InvariantsHold()
     {
-        var svc = NewService();
-        var result = await svc.RunStressAsync("TX", TrainClass.Third, attempts: 100, concurrency: 20);
+        // قطار كامل (56 مقعداً في الثالثة): المرحلة التسلسلية تستهلك 30 ويبقى للمتوازية مقاعد
+        var stats = new Statistics();
+        var events = new EventPipeline(stats);
+        var svc = new BookingService(SeedData.Create(), stats, events);
+        var result = await svc.RunStressAsync("T1", TrainClass.Third, attempts: 150, concurrency: 15);
         Assert.True(result.InvariantsOk, string.Join(" | ", result.Problems));
-        Assert.Equal(100, result.Succeeded + result.Conflicts);
+        Assert.Equal(150, result.Succeeded + result.Conflicts);
         Assert.True(result.Succeeded >= 1);
         Assert.True(result.Rps > 0);
     }

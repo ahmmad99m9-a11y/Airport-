@@ -1,0 +1,54 @@
+name: Build, Test & Smoke (.NET 8)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore TrainBookingSystem.sln
+
+      - name: Build (Release)
+        run: dotnet build TrainBookingSystem.sln -c Release --no-restore
+
+      - name: Unit tests (races / deadlock / fairness)
+        run: dotnet test TrainBookingSystem.sln -c Release --no-build --verbosity normal
+
+      - name: Smoke test (run server + hit API)
+        shell: bash
+        run: |
+          dotnet src/TrainBooking.Server/bin/Release/net8.0/TrainBooking.Server.dll --port=18080 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:18080/api/trains > /tmp/trains.json; then break; fi
+            sleep 1
+          done
+          echo "--- /api/trains ---"
+          cat /tmp/trains.json | head -c 300; echo
+          echo "--- hold + confirm via API ---"
+          HOLD=$(curl -sf -X POST http://localhost:18080/api/holds -H 'Content-Type: application/json' -d '{"trainId":"T1","klass":"third","seatIds":["7A"],"passengerName":"CI Smoke"}')
+          echo "$HOLD"
+          HOLD_ID=$(echo "$HOLD" | python3 -c "import sys,json; print(json.load(sys.stdin)['holdId'])")
+          curl -sf -X POST http://localhost:18080/api/holds/$HOLD_ID/confirm | head -c 200; echo
+          echo "--- stress endpoint ---"
+          curl -sf -X POST http://localhost:18080/api/admin/stress -H 'Content-Type: application/json' -d '{"trainId":"T1","klass":"third","attempts":20,"concurrency":5}' | head -c 300; echo
+          echo "--- stats + events + waitlist ---"
+          curl -sf http://localhost:18080/api/stats | head -c 200; echo
+          curl -sf "http://localhost:18080/api/events?limit=3" | head -c 200; echo
+          curl -sf -X POST http://localhost:18080/api/waitlist -H 'Content-Type: application/json' -d '{"trainId":"T1","klass":"first","partySize":1,"passengerName":"CI WL"}' | head -c 200; echo
+          echo "--- homepage ---"
+          curl -sf -o /dev/null -w "HTTP %{http_code}\n" http://localhost:18080/
+          kill $SERVER_PID || true
+          echo "SMOKE OK"

@@ -1,0 +1,13 @@
+{
+  "name": "train-booking-node-mirror",
+  "version": "1.0.0",
+  "private": true,
+  "description": "مرآة Node.js لخادم حجز القطار (نفس API والواجهة) للمعاينة والعرض الفوري — المشروع الأصلي C# في src/",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قطارنا | نظام حجز تذاكر القطار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🚆</div>
+    <div>
+      <div class="brand-name">قطارنا</div>
+      <div class="brand-sub">منصة حجز تذاكر القطار</div>
+    </div>
+  </div>
+  <nav class="view-tabs" role="tablist">
+    <button id="tabClient" class="view-tab active" role="tab">🎫 بوابة المسافر</button>
+    <button id="tabAdmin" class="view-tab" role="tab">🖥️ لوحة الخادم والمراقبة</button>
+  </nav>
+  <div class="live-chip" id="serverLiveChip"><span class="dot"></span><span id="serverLiveText">الخادم متصل</span></div>
+</header>
+
+<!-- ===================== بوابة المسافر ===================== -->
+<main id="viewClient" class="view">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>سافر بين المدن اليمنية<br><span class="grad">براحة وسرعة وأمان</span></h1>
+      <p>احجز مقعدك في الدرجة الأولى أو الثانية أو الثالثة — خريطة مقاعد تفاعلية، حجز مؤقت فوري، وقائمة انتظار عادلة.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b id="heroTrains">—</b><span>رحلة يومياً</span></div>
+        <div class="hstat"><b id="heroFree">—</b><span>مقعد متاح الآن</span></div>
+        <div class="hstat"><b>3</b><span>درجات سفر</span></div>
+      </div>
+    </div>
+    <div class="hero-route" aria-hidden="true">
+      <svg viewBox="0 0 340 150" class="route-svg">
+        <path d="M20 110 C 110 30, 230 30, 320 110" fill="none" stroke="url(#g1)" stroke-width="3" stroke-dasharray="8 7"/>
+        <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#f5b942"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>
+        <circle cx="20" cy="110" r="8" fill="#f5b942"/><circle cx="320" cy="110" r="8" fill="#2dd4bf"/>
+        <text x="20" y="140" fill="#e2e8f0" font-size="15" text-anchor="middle" font-weight="700">صنعاء</text>
+        <text x="320" y="140" fill="#e2e8f0" font-size="15" text-anchor="middle" font-weight="700">عدن</text>
+        <g class="train-move"><text x="-16" y="0" font-size="30">🚆</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="card search-card">
+    <h2 class="card-title">🔎 ابحث عن رحلتك</h2>
+    <div class="search-row">
+      <label class="field"><span>من مدينة</span><select id="fromSelect"></select></label>
+      <button id="swapBtn" class="swap-btn" title="تبديل الاتجاه">⇄</button>
+      <label class="field"><span>إلى مدينة</span><select id="toSelect"></select></label>
+      <button id="searchBtn" class="btn primary search-btn">بحث الرحلات</button>
+      <button id="clearSearchBtn" class="btn ghost">كل الرحلات</button>
+    </div>
+    <div id="filterInfo" class="filter-info hidden"></div>
+  </section>
+
+  <section>
+    <h2 class="section-title">🚂 الرحلات المتاحة <span id="trainsCount" class="pill"></span></h2>
+    <div id="trainsGrid" class="trains-grid"></div>
+    <div id="trainsEmpty" class="empty hidden">لا توجد رحلات مطابقة — جرّب مدينة أخرى أو اعرض كل الرحلات.</div>
+  </section>
+
+  <section id="trainDetail" class="card detail-card hidden">
+    <div class="detail-head">
+      <div>
+        <h2 id="detailTitle" class="detail-title">—</h2>
+        <div id="detailMeta" class="detail-meta">—</div>
+      </div>
+      <div id="detailRoute" class="detail-route">—</div>
+    </div>
+
+    <h3 class="sub-title">اختر درجة السفر (المقطورة)</h3>
+    <div id="classCards" class="class-cards"></div>
+
+    <div class="seatmap-wrap">
+      <div class="seatmap-head">
+        <h3 class="sub-title" id="seatMapTitle">خريطة المقاعد</h3>
+        <div class="legend">
+          <span class="leg"><i class="seat-demo free"></i> متاح</span>
+          <span class="leg"><i class="seat-demo selected"></i> اخترته</span>
+          <span class="leg"><i class="seat-demo held"></i> محجوز مؤقتاً</span>
+          <span class="leg"><i class="seat-demo booked"></i> محجوز</span>
+        </div>
+      </div>
+      <div class="carriage">
+        <div class="carriage-top">🚆 مقدمة المقطورة · كابينة القيادة</div>
+        <div id="seatMap" class="seat-map"></div>
+        <div class="carriage-bottom">نهاية المقطورة</div>
+      </div>
+      <div id="fullHint" class="full-hint hidden">😕 هذه الدرجة ممتلئة حالياً — يمكنك الانضمام لقائمة الانتظار بالأسفل.</div>
+    </div>
+
+    <div id="selectionBar" class="selection-bar hidden">
+      <div class="sel-info">
+        <span>المقاعد المختارة: <b id="selCount">0</b></span>
+        <span class="sel-seats" id="selSeats">—</span>
+        <span>الإجمالي: <b id="selTotal" class="price">0 ر.ي</b></span>
+      </div>
+      <div class="sel-actions">
+        <button id="clearSelBtn" class="btn ghost">مسح الاختيار</button>
+        <button id="holdBtn" class="btn primary">متابعة الحجز ←</button>
+      </div>
+    </div>
+
+    <div id="holdPanel" class="hold-panel hidden">
+      <div class="hold-head">
+        <h3 class="sub-title">👤 بيانات المسافرين</h3>
+        <div id="holdCountdown" class="countdown hidden">⏳ متبقي على الحجز المؤقت: <b id="countdownText">--:--</b></div>
+      </div>
+      <div id="holdInfo" class="hold-info">اخترتَ المقاعد — أدخل أسماء المسافرين ثم احجز مؤقتاً (لن تُحجز المقاعد لغيرك أثناء المهلة).</div>
+      <div id="passengerInputs" class="passenger-inputs"></div>
+      <div class="hold-actions">
+        <button id="holdActionBtn" class="btn primary">حجز مؤقت للمقاعد</button>
+        <button id="holdCancelBtn" class="btn danger-ghost">إلغاء</button>
+      </div>
+    </div>
+
+    <div id="waitlistPanel" class="waitlist-panel hidden">
+      <h3 class="sub-title">🕐 قائمة الانتظار (عدالة FIFO)</h3>
+      <p class="muted">الدرجة ممتلئة. انضم للطابور وسيصلك مقعدك فور إلغاء أي مسافر — الأول في الطابور أول من يُرقّى.</p>
+      <div class="wl-row" id="wlJoinWrap">
+        <label class="field grow"><span>اسم المسافر</span><input id="wlName" type="text" placeholder="الاسم الكامل"></label>
+        <label class="field"><span>عدد المقاعد</span><input id="wlParty" type="number" min="1" max="4" value="1"></label>
+        <button id="wlJoinBtn" class="btn primary">انضم للطابور</button>
+      </div>
+      <div id="wlStatusWrap" class="wl-status hidden">
+        <span id="wlStatusText">—</span>
+        <div class="wl-status-actions">
+          <button id="wlPromotedBtn" class="btn success hidden">🎉 تمت ترقيتك! أكّد حجز مقاعدك الآن</button>
+          <button id="wlCancelBtn" class="btn danger-ghost">مغادرة الطابور</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== لوحة الخادم ===================== -->
+<main id="viewAdmin" class="view hidden">
+  <section class="admin-head">
+    <div>
+      <h2 class="admin-title">🖥️ لوحة مراقبة الخادم المتزامن</h2>
+      <p class="muted">عدادات ذرية (Interlocked) · بوابة SemaphoreSlim · قناة أحداث Channel · Watchdog كل 5 ثوانٍ</p>
+    </div>
+    <div class="admin-head-actions">
+      <button id="resetBtn" class="btn danger-ghost">↺ إعادة تعيين البيانات</button>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi"><span class="kpi-ic">📨</span><b id="kpiTotal">—</b><span>إجمالي الطلبات</span><small id="kpiActiveSub">—</small></div>
+    <div class="kpi"><span class="kpi-ic">⚡</span><b id="kpiRps">—</b><span>طلب/ثانية (RPS)</span><small>آخر 10 ثوانٍ</small></div>
+    <div class="kpi"><span class="kpi-ic">🎟️</span><b id="kpiBookings">—</b><span>حجوزات مؤكدة</span><small id="kpiHoldsSub">—</small></div>
+    <div class="kpi warn"><span class="kpi-ic">🛡️</span><b id="kpiConflicts">—</b><span>محاولات حجز مزدوج ممنوعة</span><small>سباقات تم إحباطها بالقفل</small></div>
+    <div class="kpi"><span class="kpi-ic">⏱️</span><b id="kpiAvg">—</b><span>متوسط زمن المعالجة</span><small id="kpiUptime">—</small></div>
+    <div class="kpi"><span class="kpi-ic">🕐</span><b id="kpiWaitlist">—</b><span>في قوائم الانتظار</span><small id="kpiPromSub">—</small></div>
+  </section>
+
+  <section class="admin-grid">
+    <div class="card">
+      <h3 class="card-title">📈 إنتاجية الخادم (Throughput)</h3>
+      <canvas id="rpsChart" width="640" height="220"></canvas>
+      <div class="gauge-block">
+        <div class="gauge-label"><span>بوابة التزامن SemaphoreSlim — الطلبات النشطة</span><b id="semText">—</b></div>
+        <div class="gauge"><div id="semFill" class="gauge-fill"></div></div>
+      </div>
+      <div id="lastWatchdog" class="watchdog-line">Watchdog: بانتظار أول فحص…</div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">🪑 إشغال المقاعد (مقطورة × درجة)</h3>
+      <div id="occupancyList" class="occupancy"></div>
+    </div>
+  </section>
+
+  <section class="admin-grid">
+    <div class="card">
+      <h3 class="card-title">🧪 اختبار الإجهاد المتزامن (Stress Test)</h3>
+      <p class="muted">محاولات حجز على مقاعد عشوائية بتوازٍ حقيقي — نتحقق: لا حجز مزدوج أبداً + نقارن مع الخط الأساس التسلسلي.</p>
+      <div class="stress-controls">
+        <label class="field"><span>القطار</span><select id="stressTrain"></select></label>
+        <label class="field"><span>الدرجة</span><select id="stressClass">
+          <option value="first">الأولى</option><option value="second">الثانية</option><option value="third" selected>الثالثة</option>
+        </select></label>
+        <label class="field grow"><span>عدد المحاولات: <b id="stressAttemptsVal">100</b></span>
+          <input id="stressAttempts" type="range" min="10" max="500" step="10" value="100"></label>
+        <label class="field grow"><span>التزامن (خيوط): <b id="stressConcVal">20</b></span>
+          <input id="stressConc" type="range" min="1" max="100" step="1" value="20"></label>
+        <button id="stressRunBtn" class="btn primary">▶ تشغيل الإجهاد</button>
+      </div>
+      <div id="stressResult" class="stress-result"><span class="muted">لم يُشغَّل الاختبار بعد — شغّله ولاحظ عمود "السلامة".</span></div>
+      <div class="bots-row">
+        <label class="field"><span>محاكاة عملاء (ثانية)</span><input id="botsSeconds" type="number" min="5" max="300" value="30"></label>
+        <button id="botsRunBtn" class="btn teal">🤖 تشغيل مسافرين محاكاين</button>
+        <span id="botsStatus" class="muted">عملاء محاكون نشطون: 0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">📜 سجل الأحداث الحي (Channel Consumer)</h3>
+      <div id="eventsList" class="events"></div>
+    </div>
+  </section>
+
+  <section class="card mech-card">
+    <h3 class="card-title">🔧 خريطة آليات المزامنة في هذا النظام</h3>
+    <div class="mech-grid">
+      <div class="mech"><b>🔒 lock لكل مقطورة</b><p>منطقة حرجة: فحص المقعد وحجزه ذرياً — يمنع الحجز المزدوج مهما بلغ التزامن.</p></div>
+      <div class="mech"><b>🚦 SemaphoreSlim</b><p>بوابة الخادم (100) تحدّ المعالجات المتزامنة وتمنع إغراق النظام (Backpressure).</p></div>
+      <div class="mech"><b>⏳ Monitor.Wait/Pulse</b><p>انتظار ترقية الطابور FIFO في وضع المحاكاة — مع while ضد الاستيقاظ الكاذب.</p></div>
+      <div class="mech"><b>📬 Channel</b><p>خط أنابيب أحداث محدود: منتجون كثر ← مستهلك واحد يكتب سجل التدقيق.</p></div>
+      <div class="mech"><b>⚛️ Interlocked</b><p>عدادات الإحصاءات بلا قفل: Total/Active/Bookings دقيقة تحت أي حمل.</p></div>
+      <div class="mech"><b>🐕 Watchdog + CTS</b><p>رصد دوري للتعليق والتشبع، وإيقاف آمن بمشاركة CancellationToken في كل الحلقات.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  مشروع البرمجة المتزامنة — الوحدة الخامسة · خادم C# (.NET) متعدد الخيوط + واجهة حديثة · المناطق الحرجة محمية، الحجز المزدوج مستحيل، والطابور عادل.
+</footer>
+
+<!-- تذكرة الحجز -->
+<div id="ticketModal" class="modal hidden">
+  <div class="modal-backdrop" id="ticketBackdrop"></div>
+  <div class="ticket-wrap">
+    <div class="ticket" id="ticketBody">
+      <div class="ticket-head"><span>🚆 قطارنا</span><span id="tCode" class="t-code">TRN-000000</span></div>
+      <div class="ticket-grid">
+        <div><small>المسافر</small><b id="tPassenger">—</b></div>
+        <div><small>الرحلة</small><b id="tRoute">—</b></div>
+        <div><small>الدرجة</small><b id="tClass">—</b></div>
+        <div><small>المقاعد</small><b id="tSeats">—</b></div>
+        <div><small>الانطلاق</small><b id="tTime">—</b></div>
+        <div><small>الإجمالي</small><b id="tTotal" class="price">—</b></div>
+      </div>
+      <div class="ticket-foot">
+        <canvas id="ticketQr" width="105" height="105"></canvas>
+        <div class="t-note">احتفظ بهذه التذكرة — تُعرض عند بوابة الصعود.<br>حجزك مؤكد ومقاعدك محمية من التكرار.</div>
+      </div>
+    </div>
+    <div class="ticket-actions">
+      <button id="printTicketBtn" class="btn primary">🖨️ طباعة التذكرة</button>
+      <button id="closeTicketBtn" class="btn ghost">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

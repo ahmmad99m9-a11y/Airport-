@@ -26,8 +26,9 @@ public static class TrainClassExt
         _ => "الدرجة الثالثة"
     };
 
-    public static TrainClass Parse(string s)
+    public static TrainClass Parse(string? s)
     {
+        if (string.IsNullOrWhiteSpace(s)) throw new ArgumentException("الدرجة مطلوبة");
         return s.Trim().ToLowerInvariant() switch
         {
             "first" => TrainClass.First,

@@ -489,7 +489,9 @@ $('ticketBackdrop').addEventListener('click', () => $('ticketModal').classList.a
 $('printTicketBtn').addEventListener('click', () => window.print());
 
 function drawFakeQr(seedText) {
-  const cv = $('ticketQr'), ctx = cv.getContext('2d');
+  const cv = $('ticketQr'); if (!cv) return;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) return;
   const N = 21, cell = cv.width / N;
   let h = 2166136261;
   const rnd = () => { h ^= h << 13; h ^= h >> 17; h ^= h << 5; return ((h >>> 0) / 4294967295); };
@@ -566,7 +568,8 @@ async function loadStats() {
 
 function drawChart() {
   const cv = $('rpsChart'); if (!cv) return;
-  const ctx = cv.getContext('2d');
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) return;
   const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;

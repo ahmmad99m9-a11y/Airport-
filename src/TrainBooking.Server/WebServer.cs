@@ -214,7 +214,7 @@ public sealed class WebServer
         string relative = path.TrimStart('/').Replace("..", "");
         string full = Path.GetFullPath(Path.Combine(_wwwroot, relative));
         string root = Path.GetFullPath(_wwwroot);
-        if (!full.StartsWith(root) || !File.Exists(full))
+        if (!(full == root || full.StartsWith(root + Path.DirectorySeparatorChar)) || !File.Exists(full))
         {
             var notFound = File.Exists(Path.Combine(_wwwroot, "index.html"))
                 ? File.ReadAllBytes(Path.Combine(_wwwroot, "index.html"))
@@ -235,10 +235,10 @@ public sealed class WebServer
 
     // ---------- واجهة REST ----------
 
-    private sealed record HoldRequest(string TrainId, string Klass, List<string> SeatIds, string PassengerName);
-    private sealed record WaitlistRequest(string TrainId, string Klass, int PartySize, string PassengerName);
-    private sealed record StressRequest(string TrainId, string Klass, int Attempts, int Concurrency);
-    private sealed record BotsRequest(int Seconds);
+    public sealed record HoldRequest(string TrainId, string Klass, List<string> SeatIds, string PassengerName);
+    public sealed record WaitlistRequest(string TrainId, string Klass, int PartySize, string PassengerName);
+    public sealed record StressRequest(string TrainId, string Klass, int Attempts, int Concurrency);
+    public sealed record BotsRequest(int Seconds);
 
     private static byte[] Json(object obj) =>
         Encoding.UTF8.GetBytes(JsonSerializer.Serialize(obj, JsonOpts));
@@ -432,6 +432,11 @@ public sealed class WebServer
         catch (JsonException)
         {
             return (400, Err("bad_request", "JSON غير صالح في جسم الطلب"));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"⚠️ خطأ داخلي: {ex}");
+            return (500, Err("server_error", "خطأ داخلي في الخادم"));
         }
     }
 

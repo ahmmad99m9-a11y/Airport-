@@ -533,7 +533,8 @@ function serveStatic(p) {
   if (p === '/') p = '/index.html';
   const rel = p.replace(/^\/+/, '').replace(/\.\./g, '');
   const full = path.resolve(path.join(WWWROOT, rel));
-  if (!full.startsWith(path.resolve(WWWROOT)) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+  const rootDir = path.resolve(WWWROOT);
+  if (!(full === rootDir || full.startsWith(rootDir + path.sep)) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
     const idx = path.join(WWWROOT, 'index.html');
     return { status: 404, type: 'text/html; charset=utf-8', body: fs.existsSync(idx) ? fs.readFileSync(idx) : Buffer.from('404') };
   }
@@ -626,7 +627,7 @@ const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(url.pathname);
     if (pathname.startsWith('/api/')) {
       const bodyText = (req.method === 'POST' || req.method === 'PUT') ? await readBody(req) : '';
-      try { await handleApi(req, res, new URL(pathname, 'http://localhost'), bodyText); }
+      try { await handleApi(req, res, url, bodyText); }
       catch (e) {
         if (e instanceof ApiError) {
           res.writeHead(e.status, { 'Content-Type': 'application/json; charset=utf-8' });

@@ -1,0 +1,14 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Node (المرآة التجريبية فقط)
+node_modules/
+demo/node_modules/
+
+# نظام
+.DS_Store
+Thumbs.db
